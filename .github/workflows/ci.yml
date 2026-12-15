@@ -17,7 +17,8 @@ concurrency:
 jobs:
   build:
     name: 构建通用二进制
-    runs-on: macos-15
+    # 构建机可用仓库变量 MACOS_RUNNER 覆盖（例如 macos-15 / macos-26）；Intel 机同样能交叉编译出通用二进制
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -163,7 +163,7 @@ flowchart LR
 
 | 工作流 | 触发 | 内容 |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | 推送 `main`、Pull Request、手动 | 在 `macos-15` 上构建通用二进制并打包，检查 arm64/x86_64 架构、签名、Info.plist 和图标，上传 dmg/zip 作为构建产物（保留 14 天） |
+| [CI](.github/workflows/ci.yml) | 推送 `main`、Pull Request、手动 | 在 macOS 构建机（默认 `macos-15-intel`，可用仓库变量 `MACOS_RUNNER` 覆盖）上构建通用二进制并打包，检查 arm64/x86_64 架构、签名、Info.plist 和图标，上传 dmg/zip 作为构建产物（保留 14 天） |
 | [Release](.github/workflows/release.yml) | 推送 `v*` 标签 | 用标签作为版本号构建打包，从 `CHANGELOG.md` 取对应一节加上安装说明和 SHA-256 作为发布说明，上传 dmg、zip、`SHA256SUMS.txt`。标签带 `-`（如 `v1.1.0-beta.1`）时发布为预发布版本 |
 | [Pages](.github/workflows/pages.yml) | `site/`、`docs/` 变化、手动 | 部署 [下载页](https://aishuijiaodexioshou.github.io/AwakeLid/)。下载页在浏览器里实时读取 Releases，发布新版本后不需要重新部署 |
 
