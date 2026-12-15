@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AwakeLid 下载</title>
+<meta name="description" content="AwakeLid：开源的原生 macOS 菜单栏工具，熄屏不睡眠、合盖不睡眠，并能查看全部电源配置。下载最新版本与历史版本。">
+<link rel="icon" href="icon.png">
+<style>
+/* Layout: 单栏，顶部是“菜单栏下拉菜单”实物感展示，下面是版本时间线式列表 */
+:root {
+  --bg: #f5f5f8;
+  --surface: #ffffff;
+  --fg: #1d1d24;
+  --muted: #6b6b78;
+  --line: #e3e3ea;
+  --accent: #4b45d6;      /* 图标的靛蓝 */
+  --accent-fg: #ffffff;
+  --moon: #e8a917;        /* 图标里的月亮黄 */
+  --menu: rgba(246, 246, 250, .86);
+  --menu-hl: #4b45d6;
+  --code-bg: #ececf3;
+  --ok: #1f9d55;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131318; --surface: #1c1c23; --fg: #ececf2; --muted: #9a9aa8; --line: #2c2c36;
+    --accent: #8580ff; --accent-fg: #0f0e24; --moon: #f5c044; --menu: rgba(40, 40, 50, .88);
+    --menu-hl: #5b55e6; --code-bg: #24242d; --ok: #4ccb7f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131318; --surface: #1c1c23; --fg: #ececf2; --muted: #9a9aa8; --line: #2c2c36;
+  --accent: #8580ff; --accent-fg: #0f0e24; --moon: #f5c044; --menu: rgba(40, 40, 50, .88);
+  --menu-hl: #5b55e6; --code-bg: #24242d; --ok: #4ccb7f; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+}
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+code { font: .9em var(--mono); background: var(--code-bg); padding: .1em .35em; border-radius: 5px; }
+.wrap { max-width: 920px; margin: 0 auto; }
+
+/* 顶部 */
+header.hero {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center;
+  padding-block: 56px 40px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { width: 64px; height: 64px; }
+.brand h1 { margin: 0; font-size: 34px; letter-spacing: -.02em; line-height: 1.1; }
+.tagline { font-size: 20px; line-height: 1.45; margin: 20px 0 8px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 24px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
+  font-weight: 600; text-decoration: none; border: 1px solid transparent; font-size: 15px;
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: var(--line); color: var(--fg); background: var(--surface); }
+.btn.ghost:hover { border-color: var(--accent); }
+.meta { color: var(--muted); font-size: 13px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+
+/* 菜单栏下拉菜单（用 CSS 还原 App 的真实菜单） */
+.menubar-demo { position: relative; }
+.bar {
+  height: 28px; border-radius: 8px 8px 0 0; background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+  display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 0 12px; font-size: 13px; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar .active { background: var(--code-bg); color: var(--fg); padding: 1px 8px; border-radius: 5px; }
+.menu {
+  margin: 0 0 0 auto; width: min(290px, 100%); background: var(--menu); backdrop-filter: blur(20px);
+  border: 1px solid var(--line); border-radius: 10px; padding: 5px; font-size: 13.5px;
+  box-shadow: 0 18px 50px rgba(20, 18, 60, .18), 0 2px 6px rgba(20, 18, 60, .08); transform: translateY(6px);
+}
+.menu .item { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; }
+.menu .item .check { width: 14px; text-align: center; }
+.menu .item kbd { margin-left: auto; font: inherit; color: var(--muted); }
+.menu .item.hl { background: var(--menu-hl); color: #fff; }
+.menu .item.hl kbd { color: rgba(255, 255, 255, .8); }
+.menu .item.dim { color: var(--muted); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
+
+/* 区块 */
+section { padding-block: 28px; border-top: 1px solid var(--line); }
+h2 { font-size: 22px; letter-spacing: -.01em; margin: 0 0 16px; text-wrap: balance; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.features h3 { font-size: 15px; margin: 0 0 4px; }
+.features p { margin: 0; color: var(--muted); font-size: 14px; }
+.features code { font-size: 12.5px; }
+
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.shots figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+/* 版本列表 */
+.releases { display: grid; gap: 14px; }
+.rel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+.rel.latest { border-color: var(--accent); }
+.rel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.rel-head h3 { margin: 0; font-size: 18px; }
+.rel-head time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pill { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.pill.latest { background: var(--accent); color: var(--accent-fg); }
+.pill.pre { background: var(--moon); color: #2a2000; }
+.assets { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+.assets li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.assets a { font-weight: 600; word-break: break-all; }
+.assets .size { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+details.notes { margin-top: 12px; }
+details.notes summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.notes-body { font-size: 14px; overflow-x: auto; min-width: 0; }
+.notes-body h1, .notes-body h2, .notes-body h3 { font-size: 15px; margin: 14px 0 4px; }
+.notes-body ul { padding-left: 20px; margin: 4px 0; }
+.state { color: var(--muted); padding: 18px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 65ch; }
+pre.cmd { background: var(--code-bg); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: 13px/1.5 var(--mono); margin: 6px 0 0; }
+.copy { margin-left: 8px; font: 12px var(--font); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+
+footer { border-top: 1px solid var(--line); padding-block: 22px 40px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+@media (max-width: 760px) {
+  header.hero { grid-template-columns: minmax(0, 1fr); padding-block: 32px 24px; gap: 28px; }
+  .features, .shots { grid-template-columns: minmax(0, 1fr); }
+  .tagline { font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu { animation: drop .5s cubic-bezier(.2, .8, .2, 1) both .15s; }
+  @keyframes drop { from { opacity: .4; transform: translateY(-4px); } to { opacity: 1; transform: translateY(6px); } }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="brand">
+        <img src="icon.png" alt="AwakeLid 图标" width="64" height="64">
+        <h1>AwakeLid</h1>
+      </div>
+      <p class="tagline">合上盖子，Mac 继续干活。<br>屏幕熄灭，下载、SSH、渲染都不中断。</p>
+      <p class="sub">开源的原生 macOS 菜单栏工具。一键切换熄屏不睡眠、合盖不睡眠，还能查看 <code>pmset</code> 的全部电源配置、正在阻止睡眠的进程和电池健康度。</p>
+      <div class="cta">
+        <a class="btn primary" id="dl-primary" href="https://github.com/aiShuiJiaoDeXioShou/AwakeLid/releases/latest">下载最新版</a>
+        <a class="btn ghost" href="https://github.com/aiShuiJiaoDeXioShou/AwakeLid">GitHub 源码</a>
+      </div>
+      <div class="meta" id="dl-meta">需要 macOS 14 或更高版本 · Apple 芯片与 Intel 通用</div>
+    </div>
+
+    <div class="menubar-demo" aria-label="AwakeLid 菜单栏菜单示意">
+      <div class="bar"><span>Wi‑Fi</span><span class="active" aria-label="AwakeLid 图标"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" style="vertical-align:-1px"><rect x="3" y="1" width="12" height="8" rx="1.2" fill="none"/><path d="M1 11h16" stroke-linecap="round"/></svg></span><span>周二 23:41</span></div>
+      <div class="menu" role="presentation">
+        <div class="item dim"><span class="check"></span>合盖不睡眠已开启</div>
+        <hr>
+        <div class="item"><span class="check">✓</span>熄屏不睡眠</div>
+        <div class="item hl"><span class="check">✓</span>合盖不睡眠</div>
+        <div class="item"><span class="check"></span>立即熄屏<kbd>⌘D</kbd></div>
+        <hr>
+        <div class="item dim"><span class="check"></span>电量 86% · 使用电池</div>
+        <div class="item"><span class="check"></span>打开 AwakeLid…<kbd>⌘,</kbd></div>
+        <hr>
+        <div class="item"><span class="check"></span>退出 AwakeLid<kbd>⌘Q</kbd></div>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-features">
+    <h2 id="h-features">它做什么</h2>
+    <div class="features">
+      <div>
+        <h3>熄屏不睡眠</h3>
+        <p>屏幕按设定时间照常熄灭，系统保持运行。原理是 <code>PreventUserIdleSystemSleep</code> 电源断言，退出即释放。</p>
+      </div>
+      <div>
+        <h3>合盖不睡眠</h3>
+        <p>不接外接显示器也能合盖运行。原理是 <code>pmset -a disablesleep 1</code>，可一键配置免密授权。</p>
+      </div>
+      <div>
+        <h3>低电量保护</h3>
+        <p>使用电池且电量低于阈值（默认 20%）时自动恢复正常睡眠，避免合盖耗尽电量。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-shots">
+    <h2 id="h-shots">界面</h2>
+    <div class="shots">
+      <figure>
+        <picture><source srcset="screenshots/overview-dark.png" media="(prefers-color-scheme: dark)"><img src="screenshots/overview-light.png" alt="概览页：睡眠控制、电池保护与通用设置" loading="lazy"></picture>
+        <figcaption>概览：开关、熄屏时间、电池保护</figcaption>
+      </figure>
+      <figure>
+        <picture><source srcset="screenshots/power-dark.png" media="(prefers-color-scheme: dark)"><img src="screenshots/power-light.png" alt="电源设置页：电池与电源两套 pmset 配置对照表" loading="lazy"></picture>
+        <figcaption>电源设置：电池 / 电源两套 pmset 配置</figcaption>
+      </figure>
+      <figure>
+        <picture><source srcset="screenshots/battery-dark.png" media="(prefers-color-scheme: dark)"><img src="screenshots/battery-light.png" alt="电池页：电量、健康度、循环次数与实时功率" loading="lazy"></picture>
+        <figcaption>电池：健康度、循环次数、实时功率</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-releases">
+    <h2 id="h-releases">所有版本</h2>
+    <div class="releases" id="releases">
+      <div class="state">正在从 GitHub 读取版本列表…</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-install">
+    <h2 id="h-install">安装</h2>
+    <ol class="steps">
+      <li>下载 <code>.dmg</code>，打开后把 AwakeLid 拖进“应用程序”。</li>
+      <li>
+        AwakeLid 目前没有经过 Apple 公证，第一次打开时 macOS 会拦截。在“应用程序”里右键 AwakeLid → 打开，或在终端执行：
+        <pre class="cmd" id="cmd-xattr">xattr -dr com.apple.quarantine /Applications/AwakeLid.app</pre>
+        <button class="copy" type="button" data-copy="cmd-xattr">复制命令</button>
+      </li>
+      <li>打开后在“概览 → 通用 → 免密授权”点“配置…”，以后切换合盖不睡眠就不用每次输入密码。</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>MIT 许可证</span>
+    <a href="https://github.com/aiShuiJiaoDeXioShou/AwakeLid">源码</a>
+    <a href="https://github.com/aiShuiJiaoDeXioShou/AwakeLid/issues">反馈问题</a>
+    <a href="https://github.com/aiShuiJiaoDeXioShou/AwakeLid/blob/main/CHANGELOG.md">更新日志</a>
+  </footer>
+</div>
+
+<script>
+const REPO = "aiShuiJiaoDeXioShou/AwakeLid";
+const $ = (s) => document.querySelector(s);
+
+function fmtSize(b) {
+  return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+}
+function fmtDate(s) {
+  return new Date(s).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
+}
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "html") n.innerHTML = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+function assetLabel(name) {
+  if (name.endsWith(".dmg")) return "磁盘映像";
+  if (name.endsWith(".zip")) return "压缩包";
+  if (/sha256/i.test(name)) return "校验值";
+  return "";
+}
+
+async function load() {
+  const box = $("#releases");
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=50`, {
+      headers: { Accept: "application/vnd.github.html+json" },
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const list = (await res.json()).filter((r) => !r.draft);
+    box.innerHTML = "";
+    if (!list.length) {
+      box.append(el("div", { class: "state" }, "还没有发布版本。源码可以先从 GitHub 克隆后用 Scripts/build.sh 构建。"));
+      return;
+    }
+    const latest = list.find((r) => !r.prerelease) || list[0];
+
+    // 顶部按钮直链到最新 dmg
+    const dmg = latest.assets.find((a) => a.name.endsWith(".dmg")) || latest.assets[0];
+    if (dmg) {
+      $("#dl-primary").href = dmg.browser_download_url;
+      $("#dl-primary").textContent = `下载 ${latest.tag_name}`;
+      $("#dl-meta").textContent = `${dmg.name} · ${fmtSize(dmg.size)} · ${fmtDate(latest.published_at)} · 需要 macOS 14+ · Apple 芯片与 Intel 通用`;
+    }
+
+    for (const r of list) {
+      const isLatest = r === latest;
+      const head = el("div", { class: "rel-head" },
+        el("h3", {}, r.name || r.tag_name),
+        isLatest ? el("span", { class: "pill latest" }, "最新") : null,
+        r.prerelease ? el("span", { class: "pill pre" }, "预发布") : null,
+        el("time", { datetime: r.published_at }, fmtDate(r.published_at)));
+      const assets = el("ul", { class: "assets" });
+      for (const a of r.assets) {
+        const label = assetLabel(a.name);
+        assets.append(el("li", {},
+          el("a", { href: a.browser_download_url }, a.name),
+          el("span", { class: "size" }, [label, fmtSize(a.size), a.download_count ? `${a.download_count} 次下载` : ""].filter(Boolean).join(" · "))));
+      }
+      if (!r.assets.length) assets.append(el("li", {}, el("span", { class: "size" }, "这个版本没有附带安装包")));
+      const notes = r.body_html
+        ? el("details", { class: "notes", ...(isLatest ? { open: "" } : {}) },
+            el("summary", {}, "更新内容"), el("div", { class: "notes-body", html: r.body_html }))
+        : null;
+      box.append(el("article", { class: "rel" + (isLatest ? " latest" : "") }, head, assets, notes,
+        el("p", { class: "size", style: "margin:10px 0 0" }, el("a", { href: r.html_url }, "在 GitHub 上查看"))));
+    }
+  } catch (e) {
+    box.innerHTML = "";
+    box.append(el("div", { class: "state" }, "暂时无法读取版本列表（", String(e.message), "）。请直接前往 ",
+      el("a", { href: `https://github.com/${REPO}/releases` }, "GitHub Releases"), " 下载。"));
+  }
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const pre = document.getElementById(b.dataset.copy);
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+    b.textContent = "已复制";
+  } catch {
+    const range = document.createRange(); range.selectNodeContents(pre);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    b.textContent = "已选中，按 ⌘C 复制";
+  }
+  setTimeout(() => (b.textContent = "复制命令"), 2000);
+});
+
+load();
+</script>
+</body>
+</html>

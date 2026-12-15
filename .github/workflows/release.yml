@@ -1,0 +1,72 @@
+name: Release
+
+# 推送 v* 标签即发布：git tag v1.2.0 && git push origin v1.2.0
+# 标签里带 “-”（如 v1.3.0-beta.1）会发布为预发布版本。
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 构建并发布
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 解析版本
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: 构建并打包
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: Scripts/build.sh --dist
+
+      - name: 生成发布说明
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          # 取 CHANGELOG.md 里对应版本的一节；没有就留空，交给 GitHub 自动生成
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md || true
+          {
+            echo ""
+            echo "### 安装"
+            echo ""
+            echo "1. 下载 \`AwakeLid-$VERSION.dmg\`，把 AwakeLid 拖进“应用程序”。"
+            echo "2. 应用未经 Apple 公证，首次打开请右键 → 打开，或执行："
+            echo "   \`xattr -dr com.apple.quarantine /Applications/AwakeLid.app\`"
+            echo ""
+            echo "需要 macOS 14 或更高版本，Apple 芯片与 Intel 通用。"
+            echo ""
+            echo "### SHA-256"
+            echo ""
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> notes.md
+          cat notes.md
+
+      - name: 发布到 GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          FLAGS=()
+          [[ "$TAG" == *-* ]] && FLAGS+=(--prerelease)
+          gh release create "$TAG" dist/* \
+            --title "AwakeLid $VERSION" \
+            --notes-file notes.md \
+            --verify-tag "${FLAGS[@]}"

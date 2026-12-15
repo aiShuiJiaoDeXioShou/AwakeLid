@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["site/**", "docs/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 构建通用二进制
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 工具链版本
+        run: |
+          sw_vers
+          xcodebuild -version
+          swiftc --version
+
+      - name: 构建并打包
+        run: Scripts/build.sh --dist
+
+      - name: 检查产物
+        run: |
+          set -euo pipefail
+          BIN=build/AwakeLid.app/Contents/MacOS/AwakeLid
+          ARCHS=$(lipo -archs "$BIN")
+          echo "架构: $ARCHS"
+          [[ "$ARCHS" == *arm64* && "$ARCHS" == *x86_64* ]]
+          codesign --verify --strict --verbose=2 build/AwakeLid.app
+          plutil -lint build/AwakeLid.app/Contents/Info.plist
+          test -f build/AwakeLid.app/Contents/Resources/AppIcon.icns
+          cat dist/SHA256SUMS.txt
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: AwakeLid-${{ github.sha }}
+          path: dist/*
+          retention-days: 14

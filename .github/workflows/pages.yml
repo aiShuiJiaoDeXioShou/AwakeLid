@@ -1,0 +1,47 @@
+name: Pages
+
+# 部署下载页 https://aishuijiaodexioshou.github.io/AwakeLid/
+# 页面在浏览器里实时读取 GitHub Releases，所以发布新版本不需要重新部署；
+# 只在 site/ 或截图变化时部署。（Release 工作流用 GITHUB_TOKEN 创建的发布不会触发
+# release 事件，这里的 release 触发只对网页上手动发布的版本生效。）
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/**", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 组装站点
+        run: |
+          mkdir -p _site/screenshots
+          cp site/* _site/
+          cp docs/icon.png _site/icon.png
+          cp docs/screenshots/*.png _site/screenshots/
+          touch _site/.nojekyll
+          ls -R _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
