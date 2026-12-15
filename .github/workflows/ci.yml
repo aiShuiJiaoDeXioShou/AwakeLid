@@ -19,7 +19,7 @@ jobs:
     name: 构建通用二进制
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
